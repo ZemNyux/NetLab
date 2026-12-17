@@ -1,82 +1,132 @@
-<p align="center">
-  <a href="https://netlab-gamma.vercel.app/"><strong>🚀 Open Live Demo</strong></a>
-</p>
-
-<div align="center">
-
-[![CI](https://github.com/ZemNyux/NetLab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZemNyux/NetLab/actions/workflows/ci.yml)
-![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?logo=typescript&logoColor=white)
-[![License](https://img.shields.io/github/license/ZemNyux/NetLab)](LICENSE)
-
-## Netlify - **https://netlabsystem.netlify.app/**
-
-</div>
+# NetLab
 
 <p align="center">
-  Build an infrastructure, send it synthetic traffic, and explore how architecture choices shape latency, queues, cache load, and availability.
+  <a href="https://netlab-gamma.vercel.app/"><strong>🚀 Open the live demo</strong></a>
+  ·
+  <a href="https://netlabsystem.netlify.app/"><strong>Netlify mirror</strong></a>
 </p>
-
-<p align="center"><strong>A local educational simulation — not a production network emulator or monitoring tool.</strong></p>
 
 <p align="center">
-  <img src="screenshots/netlab-workspace.png" width="100%" alt="NetLab workspace showing a balanced web service topology" />
+  <img src="screenshots/netlab-workspace.png" width="100%" alt="NetLab workspace showing a sample infrastructure topology" />
 </p>
 
-## ✨ Features
+<p align="center">
+  <strong>An interactive system-design lab for experimenting with infrastructure, traffic, bottlenecks, and failure scenarios.</strong>
+</p>
 
-- Drag and connect 13 component types on a node-based canvas. Move, duplicate, delete, rename, multi-select, undo, redo, zoom, and fit the architecture.
-- Configure traffic sources, API gateways, firewalls, load balancers, web and app servers, workers, Redis-like caches, databases, read replicas, CDNs, and message queues.
-- Run constant, Poisson, burst, and ramp traffic with configurable duration, seed, read/write mix, link latency, and packet loss.
-- Route requests over directed connections through finite component resources and bounded queues. Disconnected sources fail instead of completing implicitly.
-- Compare Round Robin, Weighted Round Robin, Least Connections, Least Response Time, and Random routing with the same seeded workload. Compare cache behavior or capacity where a load balancer is absent.
-- Model cache TTL, hot-key reuse, capacity, LRU/LFU/FIFO eviction, read hits, write invalidation, and downstream database load.
-- Inject offline or degraded component states, server failure probability, firewall packet loss, rate limits, traffic spikes, and network loss.
-- Inspect request events, request rates, latency distributions, health, queue pressure, and rule-based bottleneck findings.
-- Replay the deterministic event history: node visit counts and active edges follow the selected time. Restore an experiment snapshot and rerun it with the original architecture, workload, and seed.
-- Use eight editable starter architectures, 17 structured lessons across three levels, and five measurable challenges. Challenge evaluation checks the original workload and the architecture fingerprint that produced its metrics. Lesson and challenge completion, the current architecture, and the 12 most recent experiment snapshots are stored locally in the browser.
-- Import and export a versioned JSON architecture. Imports are validated before they replace the open canvas.
+<p align="center">
+  <a href="https://github.com/ZemNyux/NetLab/actions/workflows/ci.yml"><img src="https://github.com/ZemNyux/NetLab/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+  <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict" />
+  <a href="https://github.com/ZemNyux/NetLab/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ZemNyux/NetLab" alt="MIT License" /></a>
+</p>
 
-## 🧰 Technology
+> NetLab is an educational, request-level simulation. It is not a packet-level network emulator, a production observability platform, or a replacement for load-testing real services.
 
-- React 19, TypeScript (strict mode), Vite
-- `@xyflow/react` for the architecture canvas
-- Recharts for lazy-loaded monitoring charts
-- Vitest and React Testing Library for engine and workspace tests
-- Playwright for browser-level workflows
+## Why I built it
 
-The first release runs entirely in the browser and does not require an API key, account, or backend service.
+I wanted a practical way to explore system-design trade-offs instead of only reading about them. NetLab lets me assemble a small infrastructure, generate a repeatable workload, introduce constraints or failures, and inspect how those choices affect request paths, latency, queues, and availability.
 
-## 🏗️ Architecture overview
+The goal is to make concepts such as load balancing, caching, capacity limits, and bottlenecks observable and testable in one interactive environment.
 
-The UI, architecture model, simulation engine, analysis rules, and persistence are kept in separate modules. The React workspace adapts editable graph nodes to the simulator's versioned architecture schema. A run passes a validated architecture and workload to the pure simulation module; the returned request samples, event records, time series, node metrics, and findings drive the monitoring panels and replay view.
+## Project ownership and development
+
+NetLab is developed and maintained as an individual project. I own the project direction, make the architecture and product decisions, integrate the application, and maintain the public releases.
+
+AI coding assistants were used as development tools during implementation. I do not present the project as code written without AI assistance: the repository is the integrated product I take responsibility for, including its behavior, limitations, and future work.
+
+The best way to evaluate the work is to inspect the implementation and tests linked below, run the project locally, and experiment with the live demo.
+
+## What you can do
+
+- **Build an architecture:** create and connect 13 component types on a node-based canvas. Move, duplicate, delete, rename, multi-select, undo, redo, zoom, and fit the topology.
+- **Generate traffic:** use constant, Poisson, burst, or ramp arrival patterns. Configure duration, seed, read/write mix, network latency, and packet loss.
+- **Explore routing:** compare Round Robin, Weighted Round Robin, Least Connections, Least Response Time, and Random load-balancer policies.
+- **Model constrained resources:** configure component capacity, concurrency, queue limits, processing delay, and failure probability.
+- **Experiment with caching:** inspect cache hits and misses, TTL expiration, hot-key reuse, write invalidation, and LRU/LFU/FIFO eviction.
+- **Inject faults:** take components offline, degrade them, introduce request failures, rate limits, traffic spikes, firewall drops, and network loss.
+- **Inspect results:** review request samples, event logs, throughput, latency percentiles, errors, availability, utilization, queue estimates, cache hit ratio, and database visits.
+- **Replay experiments:** move through a run's event timeline and inspect request paths and node visits. Save and restore experiment snapshots by rerunning the original architecture and workload.
+- **Learn by doing:** use eight starter architectures, 17 guided lessons across three levels, and five measurable challenges.
+- **Keep your work:** save the current architecture and recent experiment history in the browser, or import/export a versioned JSON architecture.
+
+## How the simulator works
+
+The simulation logic is separated from the React interface. The UI edits a versioned architecture model; the engine receives that architecture and a workload and returns request samples, events, time-series data, per-node metrics, and findings.
 
 ```mermaid
 flowchart LR
   UI[React workspace and canvas] --> V[Topology validation]
   V --> M[Versioned architecture model]
-  M --> S[Seeded discrete-event simulator]
+  M --> S[Seeded simulation engine]
   S --> R[Requests, events, and metrics]
-  R --> O[Replay, charts, logs, analysis]
-  M <--> P[Local storage and JSON import/export]
+  R --> O[Replay, charts, logs, and findings]
+  M <--> P[Local persistence and JSON import/export]
 ```
 
-The main code boundaries are `src/App.tsx` for workspace composition, `src/ArchitectureCanvas.tsx` for graph interaction, and `src/model.ts` for types, validation, event scheduling, simulation, and findings. Charts and the canvas load as separate chunks. The simulator currently runs synchronously on the main thread; a worker is a planned improvement before raising the per-run arrival cap.
+### Core implementation
 
-## 🚀 Getting started
+The main simulation implementation is in [`src/model.ts`](src/model.ts).
 
-Requirements: Node.js 20.19+ or 22.12+, and pnpm 10+.
+- **Virtual event scheduling:** a binary-heap event queue orders scheduled arrivals and completions by virtual time, preserving insertion order when timestamps tie.
+- **Repeatable workloads:** a seeded pseudo-random number generator controls stochastic behavior. Repeating an experiment with the same architecture, workload, and seed produces repeatable request samples and event history.
+- **Graph-based routing:** requests follow outgoing directed connections. A load balancer chooses among its direct backends according to the selected policy; disconnected or invalid paths do not silently become successful requests.
+- **Finite resources:** server-like components reserve a bounded number of service slots. The model estimates waiting time and rejects work when its estimated queue exceeds the configured limit.
+- **Cache behavior:** the Redis-like cache models key reuse, TTL, capacity, eviction, read hits, cache fills, and write invalidation. It is deliberately a simplified teaching model, not an implementation of Redis.
+- **Analysis findings:** rule-based checks use simulation output to highlight potential saturation, limited backend redundancy, low cache hit ratio, and high tail latency.
+
+### Metric definitions
+
+| Metric | Meaning in NetLab |
+|---|---|
+| Throughput | Successful completions divided by the configured simulation duration |
+| Average latency | Mean completion time minus request creation time |
+| P50 / P95 / P99 | Nearest-rank latency percentiles from collected request samples |
+| Error rate | Failed samples divided by all generated samples |
+| Availability | Successful samples divided by all generated samples |
+| Utilization | Reserved service time divided by modeled duration and parallel slots, capped at 100% |
+| Queue length | Estimated peak waiting count derived from queue wait and service time |
+| Cache hit ratio | Cache hits divided by cache hits plus read misses; writes are excluded |
+| Database load | Visits to database and read-replica nodes |
+
+Requests already created during the arrival window are allowed to finish during a drain period. As a result, summary throughput can include completions after the arrival window, while the per-second completion chart only shows completions inside the configured duration.
+
+## Technology
+
+- React 19
+- TypeScript in strict mode
+- Vite
+- `@xyflow/react` for the node-based architecture editor
+- Recharts for monitoring charts
+- Vitest and React Testing Library
+- Playwright for browser-level workflows
+
+The application runs in the browser and does not require an account, API key, or backend service.
+
+## Code map
+
+| Path | Responsibility |
+|---|---|
+| [`src/App.tsx`](src/App.tsx) | Main workspace composition and application flows |
+| [`src/ArchitectureCanvas.tsx`](src/ArchitectureCanvas.tsx) | Interactive node-and-edge architecture editor |
+| [`src/model.ts`](src/model.ts) | Architecture types, validation, event scheduling, simulation, metrics, and findings |
+| [`src/model.test.ts`](src/model.test.ts) | Deterministic primitives, validation, routing, capacity, cache, and simulation tests |
+| [`src/App.test.tsx`](src/App.test.tsx) | Workspace and user-flow tests |
+| [`e2e/workspace.spec.ts`](e2e/workspace.spec.ts) | Browser-level end-to-end workflows |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Automated verification workflow |
+
+## Verification
+
+The repository includes:
+
+- **18 unit and integration test cases** across the simulator and workspace test files.
+- **7 Playwright end-to-end scenarios** covering experiment execution, routing comparisons, snapshots, architecture selection, event inspection, and workspace interactions.
+- A GitHub Actions workflow configured to install dependencies and Chromium, then run type checking, linting, tests, the production build, and browser tests.
+
+Run the checks locally:
 
 ```bash
 pnpm install
-pnpm dev
-```
-
-Open the local URL printed by Vite. Choose a starter topology from **Architecture Library**, then set the arrival profile and run an experiment from **Workspace**.
-
-## 🧪 Development checks
-
-```bash
 pnpm typecheck
 pnpm lint
 pnpm test
@@ -85,55 +135,42 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-The production build is written to `dist/`. Browser tests run against the production preview. GitHub Actions installs Chromium and runs lint, type checking, unit/integration tests, end-to-end tests, and the production build on pushes and pull requests.
+Requirements: Node.js 20.19+ or 22.12+, and pnpm 11.25+.
 
-## ⚙️ Simulation model
+Start the development server:
 
-The engine in [`src/model.ts`](src/model.ts) is independent of React. It uses a binary-heap event queue ordered by virtual time and insertion sequence, plus a seeded pseudo-random number generator. Requests are generated during the selected arrival window; resource reservations and completion events are processed on the same virtual clock. Equal architecture, workload, and seed inputs produce equal request samples and event histories.
+```bash
+pnpm dev
+```
 
-Requests traverse only outgoing graph edges. A load balancer selects one healthy direct backend using the configured policy. Server-like components reserve one of a finite number of concurrency slots. The earliest slot determines queue wait; an estimated queue beyond the configured bound fails. Database service time reflects query latency and the selected read or write capacity. Application concurrency is also bounded by the configured RAM setting using a simplified memory-per-request assumption.
+The production build is written to `dist/`.
 
-The Redis-like cache uses a synthetic hot-key share and otherwise unique keys. A cache miss continues to the next connected storage or service component. Successful database reads populate the cache on completion; writes bypass the cache and invalidate the selected key on completion. TTL is measured from insertion. Eviction uses LRU, LFU, or FIFO ordering. This is intentionally much simpler than Redis.
+## Data and privacy
 
-### 📊 Metric definitions
+Architecture data, lesson progress, and recent experiment snapshots are stored in browser `localStorage`. NetLab does not send telemetry or require a remote service. Clearing the site's browser data removes locally stored project data, so export architectures you want to keep.
 
-- **Throughput:** successful completions divided by the configured simulation duration.
-- **Latency:** completion time minus creation time, including modeled queue, component, and link delays. Average and nearest-rank P50/P95/P99 use the collected request samples.
-- **Error rate:** failed samples divided by all generated samples.
-- **Availability:** successful samples divided by all generated samples.
-- **Utilization:** reserved service time divided by simulation duration and configured parallel slots, capped at 100%.
-- **Queue length:** the maximum estimated waiting count derived from queue wait and service time.
-- **Cache hit ratio:** cache hits divided by cache hits plus read misses. Writes are excluded from lookup counts.
-- **Database load:** visits to database and read-replica nodes.
+## Current limitations
 
-The event timeline drains requests already created when the arrival window ends. Completion rate charts show completions inside the configured duration; summary throughput includes all generated requests that complete during the drain.
+I want the model's boundaries to be explicit. NetLab is useful for learning and controlled comparisons, but its results should not be mistaken for production capacity predictions.
 
-## 🔒 Data and privacy
+- It is a request-level model, not a packet-level network simulator. Each hop uses a simplified fixed network delay.
+- Health and failure behavior are simplified. There is no persistent crash recovery, in-flight cancellation, retry policy, circuit breaker, bulkhead isolation, replication lag, or consistency model.
+- Queue depth is estimated from reserved service slots rather than modeled as a full queueing system.
+- Cache popularity, payload impact, memory bounds, and queue processing are simplified abstractions.
+- The simulator runs synchronously on the browser's main thread. A Web Worker is a planned improvement.
+- Event playback reconstructs node visits and active request paths from deterministic samples; restoring a snapshot reruns the experiment rather than restoring an in-memory engine checkpoint.
+- CAP, consistency, circuit breakers, and replication lag appear as learning concepts, not as fully simulated mechanisms.
+- A run is capped at 50,000 generated arrivals to keep browser work bounded.
+- Bundle size and runtime performance still need a systematic performance review on representative devices and larger topologies.
 
-Project and experiment data stay in browser `localStorage` until the user exports a JSON architecture. Clearing site data removes those local records. NetLab sends no telemetry and makes no service calls.
+## Roadmap
 
-## ⚠️ Known limitations
+1. Move simulation work to a Web Worker and improve per-hop resource timing for replay.
+2. Add checkpoint-based state restoration and scheduled fault injection.
+3. Model retries, circuit breakers, and bulkhead isolation.
+4. Expand architecture comparisons and advanced guided labs.
+5. Establish repeatable browser performance targets and complete accessibility review.
 
-- The model is request-level, not a packet-level emulator. It uses a single fixed link delay per hop and simplified failure/health-check timing.
-- Component failure probability applies independently to requests. There is no persistent crash recovery, in-flight cancellation, retry policy, circuit breaker, bulkhead isolation, replication lag, or consistency model yet.
-- Queue depth is estimated from reserved service slots. Cache popularity, payload impact, memory bounds, and queue processing simplify real systems.
-- There is no full particle renderer, worker-based simulation, IndexedDB project database, experiment deletion UI, or restored in-memory checkpoint. Event playback reconstructs node visits and active request paths from saved deterministic samples; restoring a snapshot reruns the model.
-- The Learning Lab includes 17 structured lessons and five result-based challenges, but does not yet cover every topic in the long-term product plan. Challenges evaluate the submitted simulator result and topology against explicit targets; they are not adaptive grading, and there is no separate multi-step lab scoring engine. CAP, consistency, circuit breakers, and replication lag are conceptual content only, not simulated mechanisms.
-- The client-side simulator caps generated arrivals at 50,000 per experiment to keep browser work bounded. Larger experiments should move the engine to a Web Worker before increasing that limit.
-- In the production build, the entry JavaScript chunk is about 293 kB minified, the canvas chunk about 235 kB, and the charts chunk about 411 kB. The canvas and charts are loaded separately. These are bundle sizes, not runtime performance benchmarks; no supported maximum graph size or response-time target has been measured yet.
-
-## 🗺️ Roadmap
-
-1. Move the simulation to a Web Worker and record per-hop resource intervals for denser playback; establish browser performance targets against representative graphs and workloads.
-2. Add checkpoint-based state restoration, fault-injection schedules, retries, circuit breakers, and bulkheads.
-3. Add architecture comparison across cache, replica, traffic, and protection strategies with persisted experiment collections.
-4. Add interactive models for retry policies, circuit breakers, consistency, replication lag, and advanced guided-lab scoring.
-5. Add accessibility and performance review on representative desktop and mobile browsers.
-
-## 🤝 Contributing
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Please include a test for changes to the engine, import validation, or user workflows.
-
-## 📄 License
+## License
 
 MIT. See [`LICENSE`](LICENSE).
