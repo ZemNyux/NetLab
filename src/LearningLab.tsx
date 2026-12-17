@@ -42,7 +42,7 @@ export default function LearningLab({ architecture, result, activeChallengeId, o
     {mode === 'Lessons' ? <>
       <div className="learning-filters" aria-label="Filter lessons by level">{levels.map(item => <button key={item} className={level === item ? 'chosen' : ''} onClick={() => setLevel(item)}>{item}</button>)}</div>
       <div className="learning-layout learning-content-layout">
-        <nav className="topic-list" aria-label="Lessons">{visibleLessons.map(item => <button key={item.id} className={selectedLesson.id === item.id ? 'selected' : ''} onClick={() => setSelectedLessonId(item.id)}><span>{item.level}</span><b>{item.title}</b><small>{completed.includes(item.id) ? 'Completed' : 'Interactive lesson'}</small></button>)}</nav>
+        <nav className="topic-list" aria-label="Lessons">{visibleLessons.map((item, index) => <button key={item.id} className={selectedLesson.id === item.id ? 'selected' : ''} onClick={() => setSelectedLessonId(item.id)}><span>{item.level}</span><b>{item.title}</b><small>{completed.includes(item.id) ? '✓ Completed' : `${String(index + 1).padStart(2, '0')} / ${visibleLessons.length}`}</small></button>)}</nav>
         <article className="lesson-panel learning-lesson">
           <div className="lesson-eyebrow">{selectedLesson.level} · LESSON</div><h2>{selectedLesson.title}</h2>
           <section><h3>Definition</h3><p>{selectedLesson.definition}</p></section>

@@ -16,8 +16,8 @@ export default function Scenarios({ activeScenarioId, onStartScenario, onReturnT
   const loaded = activeScenarioId === selected.id;
 
   return <div className="secondary-page scenarios-page">
-    <div className="secondary-heading"><div className="eyebrow">CONTROLLED EXPERIMENTS</div><h1>Scenarios</h1><p>Follow a focused experiment: start from a known baseline, change one factor, and explain the measured result.</p></div>
-    <div className="scenario-purpose"><FlaskConical size={16}/><span><b>Experiments, not templates.</b> Scenarios provide a question and repeatable workload; use <strong>Architecture Library</strong> when you just need an editable starting topology. These runs are educational simulations, not production benchmarks.</span></div>
+    <div className="secondary-heading"><div className="eyebrow">CONTROLLED EXPERIMENTS</div><h1>Scenarios</h1><p>Start from a known baseline, change one factor, and inspect the measured result.</p></div>
+    <div className="scenario-purpose"><FlaskConical size={16}/><span><b>Run a controlled experiment.</b> Each scenario defines a question, repeatable workload, and measurements. Choose an editable starting topology from the <strong>Architecture Library</strong>.</span></div>
     <div className="scenarios-layout">
       <nav className="scenario-catalog" aria-label="Guided scenarios">
         {scenarios.map((scenario, index) => <button type="button" key={scenario.id} className={`scenario-card ${selected.id === scenario.id ? 'selected' : ''}`} aria-pressed={selected.id === scenario.id} onClick={() => setSelectedId(scenario.id)}>

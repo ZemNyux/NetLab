@@ -23,7 +23,7 @@ describe('NetLab workspace', () => {
     render(<App/>);
     fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }));
     expect(screen.getByRole('heading', { name: 'Scenarios' })).toBeTruthy();
-    expect(screen.getByText('Experiments, not templates.')).toBeTruthy();
+    expect(screen.getByText('Run a controlled experiment.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Does Round Robin respect backend capacity?' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Start scenario' }));
     expect(screen.getByRole('heading', { name: 'Balanced web service' })).toBeTruthy();
@@ -36,7 +36,10 @@ describe('NetLab workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Architecture Library' }));
     expect(screen.getByRole('heading', { name: 'Architecture Library' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Cache-heavy storefront/ })).toBeTruthy();
-    expect(screen.queryByText('Experiments, not templates.')).toBeNull();
+    expect(screen.queryByText('Run a controlled experiment.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Documentation' }));
+    expect(screen.getByRole('navigation', { name: 'Documentation contents' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Metric definitions' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Learning Lab' }));
     expect(screen.getByRole('heading', { name: 'Learning Lab' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Load balancing/ }));

@@ -49,7 +49,7 @@ test('runs a Learning Lab challenge and evaluates its fixed workload', async ({ 
 test('starts a guided scenario separately from the architecture catalog', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Scenarios' }).click();
-  await expect(page.getByText('Experiments, not templates.')).toBeVisible();
+  await expect(page.getByText('Run a controlled experiment.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Does Round Robin respect backend capacity?' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Start scenario' }).click();
@@ -61,5 +61,45 @@ test('starts a guided scenario separately from the architecture catalog', async 
   await page.getByRole('button', { name: 'Architecture Library' }).click();
   await expect(page.getByRole('heading', { name: 'Architecture Library' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Cache-heavy storefront/ })).toBeVisible();
-  await expect(page.getByText('Experiments, not templates.')).toHaveCount(0);
+  await expect(page.getByText('Run a controlled experiment.')).toHaveCount(0);
+});
+
+test('renders architecture previews from real graphs and avoids horizontal overflow at desktop widths', async ({ page }) => {
+  await page.goto('/');
+
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const section of ['Workspace', 'Learning Lab', 'Scenarios', 'Architecture Library', 'Documentation']) {
+      await page.getByRole('button', { name: section, exact: true }).click();
+      if (section === 'Architecture Library') {
+        await expect(page.locator('.topology-preview')).toHaveCount(8);
+        await expect(page.locator('.template-spec').first()).toContainText('nodes');
+      }
+      if (section === 'Workspace') {
+        await expect.poll(() => page.locator('.flow-wrap').evaluate(element => {
+          const viewport = element.getBoundingClientRect();
+          const nodes = Array.from(element.querySelectorAll('.react-flow__node'));
+          return nodes.flatMap((node, index) => {
+            const bounds = node.getBoundingClientRect();
+            return bounds.left < viewport.left - 2 || bounds.top < viewport.top - 2 || bounds.right > viewport.right + 2 || bounds.bottom > viewport.bottom + 2 ? [index] : [];
+          });
+        })).toEqual([]);
+      }
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${section} overflow at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('supports the run shortcut and a collapsible results drawer', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.monitor-panel')).toHaveClass(/collapsed/);
+  await page.keyboard.press('Control+Enter');
+  await expect(page.getByText(/Experiment complete/)).toBeVisible();
+  await expect(page.locator('.monitor-panel')).not.toHaveClass(/collapsed/);
+
+  await page.getByRole('button', { name: 'Collapse results panel' }).click();
+  await expect(page.locator('.monitor-panel')).toHaveClass(/collapsed/);
+  await page.getByRole('button', { name: 'Expand results panel' }).click();
+  await expect(page.locator('.monitor-panel')).not.toHaveClass(/collapsed/);
 });
