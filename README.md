@@ -8,8 +8,6 @@
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?logo=typescript&logoColor=white)
 [![License](https://img.shields.io/github/license/ZemNyux/NetLab)](LICENSE)
-![Netlify]([https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white](https://netlabsystem.netlify.app/))
-
 
 </div>
 
