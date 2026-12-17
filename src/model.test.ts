@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EventQueue, SeededRandom, simulate, templates, validateArchitecture, type Architecture, type Workload } from './model';
+import { EventQueue, SeededRandom, simulate, templates, validateArchitecture, validateWorkload, type Architecture, type GraphNode, type Workload } from './model';
 
 const workload: Workload = { rps: 36, duration: 12, seed: 94, pattern: 'constant', spikeAt: 4, multiplier: 5, writeRatio: 0, networkLatencyMs: 2, networkLossPct: 0 };
 const clone = <T,>(value: T): T => structuredClone(value);
@@ -32,8 +32,44 @@ describe('architecture validation', () => {
     expect(errors.some(e => e.includes('non-negative'))).toBe(true);
   });
 
+  it('rejects component settings with the wrong type or an invalid range', () => {
+    const architecture = clone(templates[1].architecture);
+    architecture.nodes[1].data.config.capacity = 'many';
+    expect(validateArchitecture(architecture).join(' ')).toContain('capacity');
+
+    architecture.nodes[1].data.config.capacity = 60;
+    architecture.nodes[1].data.config.failureProbability = 1.5;
+    expect(validateArchitecture(architecture).join(' ')).toContain('failureProbability');
+  });
+
+  it('rejects unsupported options, health states, and duplicate links', () => {
+    const architecture = clone(templates[0].architecture);
+    architecture.nodes.find(n => n.type === 'loadBalancer')!.data.config.algorithm = 'roundSomething';
+    architecture.nodes[0].data.status = 'unknown' as GraphNode['data']['status'];
+    architecture.edges.push({ ...architecture.edges[0], id: 'duplicate-link' });
+
+    const errors = validateArchitecture(architecture).join(' ');
+    expect(errors).toContain('unsupported load-balancing algorithm');
+    expect(errors).toContain('unknown health state');
+    expect(errors).toContain('duplicates an existing link');
+  });
+
   it('returns a recovery message for malformed data', () => {
     expect(validateArchitecture({ schemaVersion: 8, nodes: [], edges: [] } as unknown as Architecture)[0]).toContain('schema version 1');
+  });
+});
+
+describe('workload validation', () => {
+  it('rejects invalid rates, duration, and traffic ratios before simulation', () => {
+    expect(validateWorkload({ ...workload, rps: -1 })).toContain('Requests per second must be between 0 and 500.');
+    expect(validateWorkload({ ...workload, duration: 1.5 })).toContain('Simulation duration must be a whole number between 1 and 300 seconds.');
+    expect(() => simulate(templates[1].architecture, { ...workload, writeRatio: 1.2 })).toThrow('Write ratio must be between 0 and 1.');
+  });
+
+  it('treats a zero arrival rate as zero requests', () => {
+    const result = simulate(templates[1].architecture, { ...workload, rps: 0, duration: 30 });
+    expect(result.summary.total).toBe(0);
+    expect(result.summary.throughput).toBe(0);
   });
 });
 

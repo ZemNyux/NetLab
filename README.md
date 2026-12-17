@@ -17,7 +17,7 @@ NetLab is a local interactive laboratory for learning how network and distribute
 - Inject offline or degraded component states, server failure probability, firewall packet loss, rate limits, traffic spikes, and network loss.
 - Inspect request events, request rates, latency distributions, health, queue pressure, and rule-based bottleneck findings.
 - Replay the deterministic event history: node visit counts and active edges follow the selected time. Restore an experiment snapshot and rerun it with the original architecture, workload, and seed.
-- Use eight editable starter architectures and six guided lessons. Lesson completion, the current architecture, and the 12 most recent experiment snapshots are stored locally in the browser.
+- Use eight editable starter architectures, 17 structured lessons across three levels, and five measurable challenges. Challenge evaluation checks the original workload and the architecture fingerprint that produced its metrics. Lesson and challenge completion, the current architecture, and the 12 most recent experiment snapshots are stored locally in the browser.
 - Import and export a versioned JSON architecture. Imports are validated before they replace the open canvas.
 
 ## Technology
@@ -101,7 +101,7 @@ Project and experiment data stay in browser `localStorage` until the user export
 - Component failure probability applies independently to requests. There is no persistent crash recovery, in-flight cancellation, retry policy, circuit breaker, bulkhead isolation, replication lag, or consistency model yet.
 - Queue depth is estimated from reserved service slots. Cache popularity, payload impact, memory bounds, and queue processing simplify real systems.
 - There is no full particle renderer, worker-based simulation, IndexedDB project database, experiment deletion UI, or restored in-memory checkpoint. Event playback reconstructs node visits and active request paths from saved deterministic samples; restoring a snapshot reruns the model.
-- The Learning Lab is a small first curriculum, not the full topic list in the long-term product plan. Advanced topics such as CAP, consistency, and backpressure remain roadmap work. Dedicated challenge evaluation and step-by-step guided lab scoring are also future work.
+- The Learning Lab includes 17 structured lessons and five result-based challenges, but does not yet cover every topic in the long-term product plan. Challenges evaluate the submitted simulator result and topology against explicit targets; they are not adaptive grading, and there is no separate multi-step lab scoring engine. CAP, consistency, circuit breakers, and replication lag are conceptual content only, not simulated mechanisms.
 - The client-side simulator caps generated arrivals at 50,000 per experiment to keep browser work bounded. Larger experiments should move the engine to a Web Worker before increasing that limit.
 - In the production build, the entry JavaScript chunk is about 293 kB minified, the canvas chunk about 235 kB, and the charts chunk about 411 kB. The canvas and charts are loaded separately. These are bundle sizes, not runtime performance benchmarks; no supported maximum graph size or response-time target has been measured yet.
 
@@ -110,7 +110,7 @@ Project and experiment data stay in browser `localStorage` until the user export
 1. Move the simulation to a Web Worker and record per-hop resource intervals for denser playback; establish browser performance targets against representative graphs and workloads.
 2. Add checkpoint-based state restoration, fault-injection schedules, retries, circuit breakers, and bulkheads.
 3. Add architecture comparison across cache, replica, traffic, and protection strategies with persisted experiment collections.
-4. Expand the guided curriculum and challenge evaluation for consistency, CAP, and backpressure.
+4. Add interactive models for retry policies, circuit breakers, consistency, replication lag, and advanced guided-lab scoring.
 5. Add accessibility and performance review on representative desktop and mobile browsers.
 
 ## Contributing
