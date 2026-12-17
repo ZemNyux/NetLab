@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Check, CircleHelp, FlaskConical, Gauge, LockKeyho
 import { challenges, evaluateChallenge, lessons, type Challenge, type ChallengeAssessment, type LearningLevel } from './learning';
 import type { Architecture, SimResult } from './model';
 import './LearningLab.css';
+import './LearningLab.lessons.css';
 
 interface Props {
   architecture: Architecture;
