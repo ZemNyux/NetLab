@@ -29,3 +29,19 @@ test('loads a starter architecture and inspects completed request events', async
   await page.getByRole('button', { name: 'Events' }).click();
   await expect(page.getByText(/request-complete/).first()).toBeVisible();
 });
+
+test('runs a Learning Lab challenge and evaluates its fixed workload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Learning Lab' }).click();
+  await page.getByRole('tab', { name: /Challenges/ }).click();
+  await page.getByRole('button', { name: /Meet a latency budget/ }).click();
+  await expect(page.getByRole('heading', { name: 'Cache first' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Run experiment', exact: true }).first().click();
+  await expect(page.getByText(/Experiment complete/)).toBeVisible();
+  await page.getByRole('button', { name: 'Learning Lab' }).click();
+  const result = page.locator('.challenge-result');
+  await expect(result).toBeVisible();
+  await expect(result.getByText('Seeded workload', { exact: true })).toBeVisible();
+  await expect(result.getByText('P95 latency', { exact: true })).toBeVisible();
+});

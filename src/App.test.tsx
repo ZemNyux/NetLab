@@ -40,4 +40,18 @@ describe('NetLab workspace', () => {
     expect(screen.getByText('P95 latency')).toBeTruthy();
     expect(await screen.findByTestId('architecture-canvas')).toBeTruthy();
   });
+
+  it('loads a challenge, runs its fixed workload, and evaluates the measured result', () => {
+    render(<App/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Learning Lab' }));
+    fireEvent.click(screen.getByRole('tab', { name: /Challenges/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Meet a latency budget/ }));
+    expect(screen.getByRole('heading', { name: 'Cache first' })).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Run experiment/ })[0]);
+    expect(screen.getByText(/Experiment complete/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Learning Lab' }));
+    expect(screen.getByText(/Seeded workload/)).toBeTruthy();
+    expect(screen.getAllByText(/P95 latency/).length).toBeGreaterThan(0);
+  });
 });

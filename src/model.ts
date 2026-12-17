@@ -4,13 +4,19 @@ export interface GraphNode { id: string; type: NodeKind; position: { x: number; 
 export interface GraphEdge { id: string; source: string; target: string; label?: string; animated?: boolean; }
 export interface Architecture { schemaVersion: number; name: string; nodes: GraphNode[]; edges: GraphEdge[]; }
 export interface Workload { rps: number; duration: number; seed: number; pattern: 'constant' | 'burst' | 'ramp' | 'poisson'; spikeAt: number; multiplier: number; writeRatio: number; networkLatencyMs: number; networkLossPct: number; }
+export function architectureFingerprint(architecture: Architecture): string {
+  return JSON.stringify({
+    nodes: architecture.nodes.map(node => ({ id: node.id, type: node.type, status: node.data.status, config: node.data.config })),
+    edges: architecture.edges.map(edge => [edge.source, edge.target]),
+  });
+}
 export interface RequestSample { id: string; at: number; createdAt: number; latency: number; requestType: 'read' | 'write'; status: 'completed' | 'failed'; error?: string; path: string[]; cacheHit: boolean; }
 export interface SimEvent { time: number; type: string; message: string; nodeId?: string; requestId?: string; severity: 'info' | 'warn' | 'error' | 'success'; }
 export interface SimResult {
   requests: RequestSample[]; events: SimEvent[];
   series: { second: number; rps: number; latency: number; errors: number; }[];
   nodeMetrics: Record<string, { requests: number; errors: number; queue: number; utilization: number; active: number; cacheHits: number; cacheMisses: number }>;
-  summary: { total: number; completed: number; failed: number; throughput: number; avgLatency: number; p50: number; p95: number; p99: number; errorRate: number; availability: number; cacheHitRatio: number; dbLoad: number; }; findings: Finding[]; duration: number;
+  summary: { total: number; completed: number; failed: number; throughput: number; avgLatency: number; p50: number; p95: number; p99: number; errorRate: number; availability: number; cacheHitRatio: number; dbLoad: number; }; findings: Finding[]; duration: number; workload: Workload; architectureFingerprint: string;
 }
 export interface Finding { severity: 'critical' | 'warning' | 'info'; title: string; evidence: string; cause: string; impact: string; recommendation: string; tradeoff: string; }
 
@@ -50,9 +56,58 @@ export function newNode(type: NodeKind, x: number, y: number, count: number): Gr
 export function validateArchitecture(a: Architecture): string[] {
   const errors: string[] = [];
   if (!a || typeof a !== 'object' || a.schemaVersion !== 1 || typeof a.name!=='string' || !Array.isArray(a.nodes) || !Array.isArray(a.edges)) return ['Unsupported or malformed architecture file. Expected schema version 1.'];
+  if (!a.name.trim()) errors.push('Architecture name cannot be empty.');
   const ids = new Set<string>();
-  for (const n of a.nodes) { if (!n||typeof n!=='object'||typeof n.id!=='string'||!n.id||ids.has(n.id)) { errors.push(`Node id is missing or duplicated: ${n?.id || '(empty)'}.`); continue; } ids.add(n.id); if (!kindMeta[n.type]) errors.push(`Unknown component type on ${n.id}.`); if(!n.position||!Number.isFinite(n.position.x)||!Number.isFinite(n.position.y))errors.push(`${n.id} has an invalid canvas position.`); if(!n.data||typeof n.data.label!=='string'||!n.data.config||typeof n.data.config!=='object'||Array.isArray(n.data.config)){errors.push(`${n.id} has malformed component settings.`);continue;} for (const [k,v] of Object.entries(n.data.config)) if (typeof v === 'number' && (!Number.isFinite(v) || v < 0)) errors.push(`${n.data.label}: ${k} must be a non-negative number.`); }
-  for (const e of a.edges) { if(!e||typeof e!=='object'||typeof e.source!=='string'||typeof e.target!=='string'){errors.push('A connection is malformed.');continue;} if (!ids.has(e.source) || !ids.has(e.target)) errors.push(`Connection ${e.id??'(unnamed)'} points to a missing component.`); if (e.source === e.target) errors.push(`Connection ${e.id??'(unnamed)'} cannot loop to itself.`); }
+  for (const n of a.nodes) {
+    if (!n||typeof n!=='object'||typeof n.id!=='string'||!n.id||ids.has(n.id)) { errors.push(`Node id is missing or duplicated: ${n?.id || '(empty)'}.`); continue; }
+    ids.add(n.id);
+    const meta = typeof n.type === 'string' && Object.hasOwn(kindMeta, n.type) ? kindMeta[n.type] : undefined;
+    if (!meta) errors.push(`Unknown component type on ${n.id}.`);
+    if(!n.position||!Number.isFinite(n.position.x)||!Number.isFinite(n.position.y))errors.push(`${n.id} has an invalid canvas position.`);
+    if(!n.data||typeof n.data.label!=='string'||!n.data.config||typeof n.data.config!=='object'||Array.isArray(n.data.config)){errors.push(`${n.id} has malformed component settings.`);continue;}
+    if (n.data.status !== undefined && !['healthy','degraded','offline'].includes(n.data.status)) errors.push(`${n.data.label}: unknown health state.`);
+    for (const [key, value] of Object.entries(n.data.config)) {
+      const expected = meta?.defaults[key];
+      if (expected !== undefined && typeof value !== typeof expected) {
+        errors.push(`${n.data.label}: ${key} must be a ${typeof expected}.`);
+        continue;
+      }
+      if (typeof value === 'number') {
+        if (!Number.isFinite(value) || value < 0) errors.push(`${n.data.label}: ${key} must be a non-negative number.`);
+        if (['failureProbability','hitRate'].includes(key) && value > 1) errors.push(`${n.data.label}: ${key} must be between 0 and 1.`);
+        if (key === 'packetLoss' && value > 100) errors.push(`${n.data.label}: packetLoss must be between 0 and 100.`);
+        if (key === 'weight' && value === 0) errors.push(`${n.data.label}: weight must be greater than 0.`);
+      }
+      if (typeof value === 'string' && key === 'algorithm' && !['roundRobin','weighted','leastConnections','leastResponse','random'].includes(value)) errors.push(`${n.data.label}: unsupported load-balancing algorithm.`);
+      if (typeof value === 'string' && key === 'eviction' && !['LRU','LFU','FIFO'].includes(value)) errors.push(`${n.data.label}: unsupported cache eviction policy.`);
+    }
+  }
+  const connections = new Set<string>();
+  for (const e of a.edges) {
+    if(!e||typeof e!=='object'||typeof e.source!=='string'||typeof e.target!=='string'){errors.push('A connection is malformed.');continue;}
+    if (!ids.has(e.source) || !ids.has(e.target)) errors.push(`Connection ${e.id??'(unnamed)'} points to a missing component.`);
+    if (e.source === e.target) errors.push(`Connection ${e.id??'(unnamed)'} cannot loop to itself.`);
+    const key = `${e.source}\u0000${e.target}`;
+    if (connections.has(key)) errors.push(`Connection ${e.id??'(unnamed)'} duplicates an existing link.`);
+    connections.add(key);
+  }
+  return [...new Set(errors)];
+}
+
+export function validateWorkload(workload: Workload): string[] {
+  if (!workload || typeof workload !== 'object') return ['Workload configuration is malformed.'];
+  const errors: string[] = [];
+  const numericFields: (keyof Workload)[] = ['rps','duration','seed','spikeAt','multiplier','writeRatio','networkLatencyMs','networkLossPct'];
+  for (const key of numericFields) if (typeof workload[key] !== 'number' || !Number.isFinite(workload[key])) errors.push(`${key} must be a finite number.`);
+  if (typeof workload.rps === 'number' && (workload.rps < 0 || workload.rps > 500)) errors.push('Requests per second must be between 0 and 500.');
+  if (typeof workload.duration === 'number' && (!Number.isInteger(workload.duration) || workload.duration < 1 || workload.duration > 300)) errors.push('Simulation duration must be a whole number between 1 and 300 seconds.');
+  if (typeof workload.seed === 'number' && !Number.isSafeInteger(workload.seed)) errors.push('Random seed must be a safe whole number.');
+  if (!['constant','burst','ramp','poisson'].includes(workload.pattern)) errors.push('Unknown traffic pattern.');
+  if (workload.pattern === 'burst' && typeof workload.spikeAt === 'number' && typeof workload.duration === 'number' && (workload.spikeAt < 0 || workload.spikeAt > workload.duration)) errors.push('Traffic change time must be within the simulation duration.');
+  if (typeof workload.multiplier === 'number' && workload.multiplier < 1) errors.push('Traffic multiplier must be at least 1.');
+  if (typeof workload.writeRatio === 'number' && (workload.writeRatio < 0 || workload.writeRatio > 1)) errors.push('Write ratio must be between 0 and 1.');
+  if (typeof workload.networkLatencyMs === 'number' && workload.networkLatencyMs < 0) errors.push('Network latency cannot be negative.');
+  if (typeof workload.networkLossPct === 'number' && (workload.networkLossPct < 0 || workload.networkLossPct > 100)) errors.push('Network packet loss must be between 0 and 100 percent.');
   return [...new Set(errors)];
 }
 
@@ -76,7 +131,8 @@ const percentile = (values: number[], p: number) => values.length ? [...values].
 
 export function simulate(architecture: Architecture, workload: Workload): SimResult {
   const errors = validateArchitecture(architecture); if (errors.length) throw new Error(errors.join(' '));
-  const duration = Math.max(1, Math.min(300, workload.duration)); const rng = new SeededRandom(workload.seed); const nodes = new Map(architecture.nodes.map(n => [n.id,n])); const children = new Map<string,string[]>();
+  const workloadErrors = validateWorkload(workload); if (workloadErrors.length) throw new Error(workloadErrors.join(' '));
+  const duration = workload.duration; const rng = new SeededRandom(workload.seed); const nodes = new Map(architecture.nodes.map(n => [n.id,n])); const children = new Map<string,string[]>();
   for (const e of architecture.edges) children.set(e.source, [...(children.get(e.source) ?? []), e.target]);
   const sources = architecture.nodes.filter(n => n.type === 'client' || n.type === 'trafficGenerator');
   type Scheduled = { kind:'arrival'; id:number; source:string } | { kind:'completion'; sample:RequestSample; pendingCache:{nodeId:string;key:string;operation:'fill'|'invalidate'}[] };
@@ -85,9 +141,9 @@ export function simulate(architecture: Architecture, workload: Workload): SimRes
   const slots = new Map<string, number[]>(); const resourceBusy = new Map<string, number>(); const rr = new Map<string, number>(); const weightedCurrent = new Map<string,Map<string,number>>(); const cache = new Map<string, Map<string, number>>(); const cacheOrder = new Map<string,string[]>(); const cacheUse = new Map<string,Map<string,number>>(); const rate = new Map<string, Map<number,number>>();
   const log = (time:number,type:string,message:string,severity:SimEvent['severity']='info',nodeId?:string,requestId?:string) => events.push({time,type,message,severity,nodeId,requestId});
   if (!sources.length) log(0,'topology','No traffic source found. Add a Client or Traffic Generator.', 'warn');
-  let id = 0; const lambda = Math.max(0.01, Math.min(500, workload.rps));
+  let id = 0; const lambda = workload.rps;
   const weightTotal=sources.reduce((sum,n)=>sum+config(n,'weight',1),0)||1;
-  for (const source of sources) { let t=0; const sourceRate=lambda*config(source,'weight',1)/weightTotal; while (t < duration*1000 && id < 50000) { const elapsedSec=t/1000; const spike = workload.pattern === 'burst' && elapsedSec >= workload.spikeAt ? workload.multiplier : workload.pattern === 'ramp' ? 1 + (workload.multiplier - 1) * Math.min(1,elapsedSec/duration) : 1; const interval = workload.pattern === 'poisson' ? -Math.log(Math.max(0.000001,1-rng.next()))*1000/(Math.min(500,sourceRate)*spike) : 1000/(Math.min(500,sourceRate)*spike); t += interval; if (t <= duration*1000) queue.push(t,{kind:'arrival',id:++id,source:source.id}); } }
+  for (const source of sources) { let t=0; const sourceRate=lambda*config(source,'weight',1)/weightTotal; if (sourceRate === 0) continue; while (t < duration*1000 && id < 50000) { const elapsedSec=t/1000; const spike = workload.pattern === 'burst' && elapsedSec >= workload.spikeAt ? workload.multiplier : workload.pattern === 'ramp' ? 1 + (workload.multiplier - 1) * Math.min(1,elapsedSec/duration) : 1; const interval = workload.pattern === 'poisson' ? -Math.log(Math.max(0.000001,1-rng.next()))*1000/(Math.min(500,sourceRate*spike)) : 1000/(Math.min(500,sourceRate*spike)); t += interval; if (t <= duration*1000) queue.push(t,{kind:'arrival',id:++id,source:source.id}); } }
   const choose = (from: GraphNode, candidates: GraphNode[], now: number): GraphNode | undefined => {
     const healthReady=now>=config(from,'intervalMs',1000);
     let active = from.type==='loadBalancer' && Boolean(from.data.config.healthChecks) && healthReady ? candidates.filter(n => n.data.status !== 'offline') : [...candidates];
@@ -172,5 +228,5 @@ export function simulate(architecture: Architecture, workload: Workload): SimRes
   if(cacheMetrics+cacheMisses>20&&summary.cacheHitRatio<30)findings.push({severity:'info',title:'Cache hit ratio is low',evidence:`Only ${summary.cacheHitRatio.toFixed(0)}% of cache lookups were served from cache.`,cause:'Keys may have low reuse, short TTL, or insufficient capacity.',impact:'More reads continue to reach the database.',recommendation:'Inspect key reuse and TTL, then tune capacity or cacheability.',tradeoff:'Longer TTL can serve older data.'});
   if(summary.p95>summary.avgLatency*2.2&&summary.total>20)findings.push({severity:'warning',title:'Tail latency is much higher than average',evidence:`P95 is ${summary.p95.toFixed(0)} ms vs ${summary.avgLatency.toFixed(0)} ms average.`,cause:'A subset of requests waited in queues or hit a slower path.',impact:'Some users see much slower responses even when average latency looks healthy.',recommendation:'Compare per-node queues and tail latencies; add capacity at the constrained hop.',tradeoff:'Extra capacity may sit idle during normal traffic.'});
   if(!findings.length)findings.push({severity:'info',title:'No major bottleneck detected',evidence:`${summary.completed} requests completed with ${summary.errorRate.toFixed(1)}% errors.`,cause:'Observed demand stayed within the modeled limits.',impact:'Current topology handles this workload in the simplified model.',recommendation:'Increase traffic or inject a failure to explore the safety margin.',tradeoff:'Results depend on the assumptions and parameters in this experiment.'});
-  return {requests:samples,events:events.sort((a,b)=>a.time-b.time),series:bins,nodeMetrics,summary,findings,duration};
+  return {requests:samples,events:events.sort((a,b)=>a.time-b.time),series:bins,nodeMetrics,summary,findings,duration,workload:{...workload},architectureFingerprint:architectureFingerprint(architecture)};
 }
