@@ -45,3 +45,21 @@ test('runs a Learning Lab challenge and evaluates its fixed workload', async ({ 
   await expect(result.getByText('Seeded workload', { exact: true })).toBeVisible();
   await expect(result.getByText('P95 latency', { exact: true })).toBeVisible();
 });
+
+test('starts a guided scenario separately from the architecture catalog', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Scenarios' }).click();
+  await expect(page.getByText('Experiments, not templates.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Does Round Robin respect backend capacity?' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Start scenario' }).click();
+  await expect(page.getByRole('region', { name: 'Active guided scenario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Balanced web service' })).toBeVisible();
+  await page.getByRole('button', { name: 'Run experiment', exact: true }).first().click();
+  await expect(page.getByText(/Experiment complete/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Architecture Library' }).click();
+  await expect(page.getByRole('heading', { name: 'Architecture Library' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Cache-heavy storefront/ })).toBeVisible();
+  await expect(page.getByText('Experiments, not templates.')).toHaveCount(0);
+});

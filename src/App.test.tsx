@@ -19,13 +19,24 @@ vi.mock('@xyflow/react', async () => {
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
 
 describe('NetLab workspace', () => {
-  it('navigates through scenarios, templates, and lessons', () => {
+  it('keeps guided scenarios distinct from the architecture catalog and starts a seeded experiment', () => {
     render(<App/>);
     fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }));
     expect(screen.getByRole('heading', { name: 'Scenarios' })).toBeTruthy();
+    expect(screen.getByText('Experiments, not templates.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Does Round Robin respect backend capacity?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Start scenario' }));
+    expect(screen.getByRole('heading', { name: 'Balanced web service' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Active guided scenario' })).toBeTruthy();
+    expect(screen.getByText(/48 REQ\/S · SEED 231/)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: /Run experiment/ })[0]);
+    expect(screen.getByText(/Experiment complete/)).toBeTruthy();
+    expect(screen.getByText('Throughput')).toBeTruthy();
+
     fireEvent.click(screen.getByRole('button', { name: 'Architecture Library' }));
     expect(screen.getByRole('heading', { name: 'Architecture Library' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Cache-heavy storefront/ })).toBeTruthy();
+    expect(screen.queryByText('Experiments, not templates.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Learning Lab' }));
     expect(screen.getByRole('heading', { name: 'Learning Lab' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Load balancing/ }));
