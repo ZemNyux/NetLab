@@ -12,6 +12,7 @@ import Documentation from './Documentation';
 import type { FlowNode, NodeData } from './ArchitectureCanvas';
 import './App.css';
 import './Precision.css';
+import './LayoutFixes.css';
 const ExperimentCharts = lazy(() => import('./ExperimentCharts'));
 const ArchitectureCanvas = lazy(() => import('./ArchitectureCanvas'));
 
@@ -29,6 +30,7 @@ const workloadDefaults: Workload = { rps: 42, duration: 30, seed: 7, pattern: 'c
 
 function App() {
   const [initialArchitecture] = useState<Architecture>(loadInitialArchitecture);
+  const shortcutModifier = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
   const [nodes, setNodes] = useState<FlowNode[]>(initialArchitecture.nodes.map(n => ({ ...n, type: 'infra', data: { ...n.data, nodeType: n.type } })) as FlowNode[]);
   const [edges, setEdges] = useState<Edge[]>(initialArchitecture.edges as Edge[]);
   const [section, setSection] = useState<Section>('Workspace'); const [selectedId, setSelectedId] = useState<string | null>(initialArchitecture.nodes[0]?.id ?? null); const [architectureName, setArchitectureName] = useState(initialArchitecture.name);
@@ -78,7 +80,7 @@ function App() {
   return <div className="app-shell">
     <aside className="app-rail"><div className="brand-mark"><span className="brand-glyph">N</span></div><div className="rail-separator" />{navItems.map(item=>{const Icon=item.icon;return <button key={item.id} title={item.id} aria-label={item.id} className={`rail-button ${section===item.id?'active':''}`} onClick={()=>setSection(item.id)}><Icon size={18}/></button>;})}<div className="rail-bottom"><button className="rail-button" title="Help" onClick={()=>setSection('Documentation')}><CircleHelp size={17}/></button><div className="avatar">NL</div></div></aside>
     <main className="main-shell">
-      <header className="topbar"><div className="crumb"><span>NETLAB</span><span className="crumb-slash">/</span><strong>{section}</strong></div><div className="top-project"><span className="live-dot"/>{architectureName}<ChevronDown size={14}/></div><div className="top-actions"><button className="icon-button" title="Undo" onClick={undo}><RotateCcw size={15}/></button><button className="icon-button" title="Redo" onClick={redo}><ArrowDownToLine size={15}/></button><span className="top-divider"/><button className="button-secondary" title="Compare controlled variants" onClick={compare}><Layers3 size={14}/>Compare</button><button className={`button-secondary ${saved?'saved':''}`} onClick={save}><Save size={14}/>{saved?'Saved':'Save'}</button><button className="button-run" aria-label="Run experiment" onClick={run}><Play size={14} fill="currentColor"/> Run experiment</button></div></header>
+      <header className="topbar"><div className="crumb"><span>NETLAB</span><span className="crumb-slash">/</span><strong>{section}</strong></div><div className="top-project"><span className="live-dot"/><span className="top-project-name">{architectureName}</span><ChevronDown size={14}/></div><div className="top-actions"><button className="icon-button" title="Undo" onClick={undo}><RotateCcw size={15}/></button><button className="icon-button" title="Redo" onClick={redo}><ArrowDownToLine size={15}/></button><span className="top-divider"/><button className="button-secondary" title="Compare controlled variants" onClick={compare}><Layers3 size={14}/>Compare</button><button className={`button-secondary ${saved?'saved':''}`} onClick={save}><Save size={14}/>{saved?'Saved':'Save'}</button><button className="button-run" aria-label="Run experiment" onClick={run}><Play size={14} fill="currentColor"/> Run experiment<span className="shortcut-hint" aria-hidden="true">{shortcutModifier} ↵</span></button></div></header>
       <div className="content-area">
         {section==='Workspace' ? <>
           {activeScenario&&<section className="active-scenario" aria-label="Active guided scenario"><div className="active-scenario-copy"><div className="eyebrow">GUIDED SCENARIO · {activeScenario.level.toUpperCase()} · {activeScenario.workload.rps} REQ/S · SEED {activeScenario.workload.seed}</div><b>{activeScenario.title}</b><p>{activeScenario.objective}</p><details><summary>Experiment steps</summary><ol>{activeScenario.steps.map(step=><li key={step}>{step}</li>)}</ol></details></div><button className="button-secondary compact" onClick={()=>setSection('Scenarios')}>Open scenario guide <ArrowRight size={12}/></button></section>}

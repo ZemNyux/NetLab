@@ -74,8 +74,19 @@ test('renders architecture previews from real graphs and avoids horizontal overf
       if (section === 'Architecture Library') {
         await expect(page.locator('.topology-preview')).toHaveCount(8);
         await expect(page.locator('.template-spec').first()).toContainText('nodes');
+        const gridColumns = await page.locator('.template-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length);
+        expect(gridColumns, `architecture grid columns at ${width}px`).toBe(4);
+        const cardsStayInBounds = await page.locator('.template-card').evaluateAll(cards => cards.every(card => card.getBoundingClientRect().right <= window.innerWidth + 1));
+        expect(cardsStayInBounds, `architecture cards clipped at ${width}px`).toBe(true);
+        await expect(page.locator('.template-spec span').first()).toHaveCSS('color', 'rgb(137, 139, 146)');
       }
       if (section === 'Workspace') {
+        await expect(page.getByPlaceholder('Find a component')).toBeVisible();
+        await expect(page.locator('.component-item').filter({ hasText: 'Message queue' }).locator('span').nth(1)).toHaveCSS('white-space', 'nowrap');
+        const shortcutModifier = await page.evaluate(() => /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl');
+        await expect(page.locator('.shortcut-hint')).toHaveText(`${shortcutModifier} ↵`);
+        const runButtonStaysInBounds = await page.locator('.button-run').first().evaluate(button => button.getBoundingClientRect().right <= window.innerWidth + 1);
+        expect(runButtonStaysInBounds, `run button clipped at ${width}px`).toBe(true);
         await expect.poll(() => page.locator('.flow-wrap').evaluate(element => {
           const viewport = element.getBoundingClientRect();
           const nodes = Array.from(element.querySelectorAll('.react-flow__node'));
