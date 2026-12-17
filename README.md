@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:1a4b8c&height=210&section=header&text=NetLab&fontSize=70&fontColor=58a6ff&fontAlignY=38&desc=Interactive%20Network%20%26%20Distributed%20Systems%20Laboratory&descSize=18&descAlignY=60" width="100%" alt="NetLab — Interactive Network and Distributed Systems Laboratory" />
+  <a href="https://netlab-gamma.vercel.app/">
+    <img src="screenshots/netlab-workspace.png" width="100%" alt="NetLab workspace showing a balanced web service topology" />
+  </a>
 </p>
 
 <div align="center">
