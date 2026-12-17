@@ -1,7 +1,5 @@
 <p align="center">
-  <a href="https://netlab-gamma.vercel.app/">
-    <img src="screenshots/netlab-workspace.png" width="100%" alt="NetLab workspace showing a balanced web service topology" />
-  </a>
+  <a href="https://netlab-gamma.vercel.app/"><strong>🚀 Open Live Demo</strong></a>
 </p>
 
 <div align="center">
