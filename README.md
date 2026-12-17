@@ -9,7 +9,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?logo=typescript&logoColor=white)
 [![License](https://img.shields.io/github/license/ZemNyux/NetLab)](LICENSE)
 
-## [BONUS] Netlify - **https://netlabsystem.netlify.app/**
+## Netlify - **https://netlabsystem.netlify.app/**
 
 </div>
 
